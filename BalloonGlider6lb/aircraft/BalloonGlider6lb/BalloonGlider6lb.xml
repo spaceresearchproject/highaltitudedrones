@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<fdm_config name="BalloonGlider6lb" version="2.0" release="BETA">
+
+  <fileheader>
+    <author>BalloonGlider6lb starter model</author>
+    <filecreationdate>2026-11-05</filecreationdate>
+    <version>1.0</version>
+    <description>Unpowered 5 lb glider with a separate 6 lb payload and helium balloon.</description>
+  </fileheader>
+
+  <metrics>
+    <wingarea unit="FT2">10.0</wingarea>
+    <wingspan unit="FT">8.0</wingspan>
+    <chord unit="FT">1.25</chord>
+    <htailarea unit="FT2">2.0</htailarea>
+    <htailarm unit="FT">3.5</htailarm>
+    <vtailarea unit="FT2">1.0</vtailarea>
+    <vtailarm unit="FT">3.0</vtailarm>
+    <location name="AERORP" unit="IN">
+      <x>0</x><y>0</y><z>0</z>
+    </location>
+  </metrics>
+
+  <mass_balance>
+    <ixx unit="SLUG*FT2">1.2</ixx>
+    <iyy unit="SLUG*FT2">1.0</iyy>
+    <izz unit="SLUG*FT2">1.8</izz>
+    <emptywt unit="LBS">5.0</emptywt>
+
+    <location name="CG" unit="IN">
+      <x>0</x><y>0</y><z>0</z>
+    </location>
+
+    <pointmass name="Payload">
+      <weight unit="LBS">6.0</weight>
+      <location unit="IN">
+        <x>0</x><y>0</y><z>0</z>
+      </location>
+    </pointmass>
+
+    <pointmass name="BalloonEnvelope">
+      <weight unit="LBS">0.45</weight>
+      <location unit="IN">
+        <x>0</x><y>0</y><z>-72</z>
+      </location>
+    </pointmass>
+  </mass_balance>
+
+  <!-- Helium balloon: approximately 230 cubic feet. -->
+  <buoyant_forces>
+    <gas_cell type="HELIUM">
+      <location unit="FT">
+        <x>0</x><y>0</y><z>-6</z>
+      </location>
+
+      <x_radius unit="FT">3.8</x_radius>
+      <y_radius unit="FT">3.8</y_radius>
+      <z_radius unit="FT">3.8</z_radius>
+
+      <max_overpressure unit="PSF">10</max_overpressure>
+      <valve_coefficient unit="FT4*SEC/SLUG">30</valve_coefficient>
+      <fullness>1.0</fullness>
+    </gas_cell>
+  </buoyant_forces>
+
+  <!-- Simplified glider aerodynamics. -->
+  <aerodynamics>
+
+    <axis name="LIFT">
+      <function name="aero/force/Lift">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <table>
+            <independentVar lookup="row">aero/alpha-rad</independentVar>
+            <tableData>
+              -0.30 -1.20
+              -0.10 -0.60
+               0.00  0.15
+               0.04  0.42
+               0.08  0.78
+               0.12  1.05
+               0.20  1.10
+               0.30  0.80
+            </tableData>
+          </table>
+        </product>
+      </function>
+    </axis>
+
+    <axis name="DRAG">
+      <function name="aero/force/Drag">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <sum>
+            <value>0.035</value>
+            <product>
+              <value>0.08</value>
+              <property>aero/alpha-rad</property>
+              <property>aero/alpha-rad</property>
+            </product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+
+    <axis name="PITCH">
+      <function name="aero/moment/Pitch">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <sum>
+            <value>0.045</value>
+            <product>
+              <value>-0.75</value>
+              <property>aero/alpha-rad</property>
+            </product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+
+  </aerodynamics>
+
+  <output name="BalloonGlider6lb.csv" type="CSV" rate="10">
+    <property>simulation/sim-time-sec</property>
+    <property>position/h-sl-ft</property>
+    <property>position/h-agl-ft</property>
+    <property>velocities/vt-fps</property>
+    <property>aero/alpha-deg</property>
+    <property>inertia/weight-lbs</property>
+    <property>buoyant_forces/gas-cell[0]/volume-ft3</property>
+    <property>buoyant_forces/gas-cell[0]/buoyancy-lbs</property>
+    <property>buoyant_forces/gas-cell[0]/valve_open</property>
+  </output>
+
+</fdm_config>
