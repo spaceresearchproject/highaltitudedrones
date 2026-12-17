@@ -6,7 +6,7 @@
  name="Balloon Glider Flight">
 
   <description>
-    Balloon-supported glider. Balloon vents at 8 seconds.
+    Balloon-supported glider. Balloon vents at 80,000 ft.
     Glider then continues as an unpowered aircraft.
   </description>
 
@@ -14,14 +14,26 @@
 
   <run start="0.0" end="120.0" dt="0.0083333333">
 
+    <!-- POP BALLOON AT 80,000 FT -->
     <event name="POP BALLOON">
-      <description>Open the helium balloon vent.</description>
-      <condition>simulation/sim-time-sec ge 8.0</condition>
-      <set name="buoyant_forces/gas-cell[0]/valve_open" value="1.0"/>
+      <description>
+        Open the helium balloon vent when altitude reaches 80,000 ft.
+      </description>
+
+      <condition>
+        position/h-sl-ft ge 80000
+      </condition>
+
+      <set name="buoyant_forces/gas-cell[0]/valve_open"
+           value="1.0"/>
+
       <notify/>
     </event>
 
+
+    <!-- FLIGHT STATUS REPORT -->
     <event name="Flight Status" persistent="true">
+
       <condition>
         simulation/sim-time-sec ge simulation/notify-time-trigger
       </condition>
@@ -35,6 +47,7 @@
         <property caption="Airspeed: ">velocities/vt-fps</property>
         <property caption="Balloon volume: ">buoyant_forces/gas-cell[0]/volume-ft3</property>
       </notify>
+
     </event>
 
   </run>
